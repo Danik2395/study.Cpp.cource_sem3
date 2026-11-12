@@ -1,0 +1,99 @@
+@startuml
+' =============================================================================
+'  Приложение А. UML-диаграмма классов программного средства Boat_Calc
+'  Источник: context/code.txt (main.cpp, boat_calc_base.h, boat_calc.h,
+'            boat_calc_widget.h, boat_calc_widget.ui, CMakeLists.txt)
+'  Рендер:   plantuml -charset UTF-8 class_diagram.puml  ->  class_diagram.png
+' =============================================================================
+
+' title UML-диаграмма классов программного средства
+
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam nodesep 55
+skinparam ranksep 70
+skinparam defaultFontName "Times New Roman"
+hide empty members
+' scale 2480 width
+
+' ------------------- Классы библиотеки Qt (внешние) -------------------
+class QWidget <<Qt6 Widgets>>
+class QDoubleValidator <<Qt6 Gui>>
+class QLineEdit <<Qt6 Widgets>>
+class QLabel <<Qt6 Widgets>>
+
+' ------------- Класс, сгенерированный утилитой UIC из формы -----------
+class "Ui::Boat_Calc_ui" as UiBoatCalcUi <<сгенерирован uic>> {
+  + edit_first_bs: QLineEdit
+  + edit_second_bs: QLineEdit
+  + edit_time: QLineEdit
+  + label_moveaway_speed: QLabel
+  + label_moveaway_distance: QLabel
+  __
+  + setupUi(widget: QWidget*): void
+}
+
+' ---------- Вычислительная часть: иерархия из двух классов ------------
+class Boat_Calc_Base {
+  # boat_speed_first: double = 0.0
+  # boat_speed_second: double = 0.0
+  __
+  + Boat_Calc_Base() = default
+  + Boat_Calc_Base(first_bs: double, second_bs: double)
+  + ~Boat_Calc_Base() = default
+  + set_boat_speed(num: Boat_Num, val: double): void
+  + get_boat_speed(num: Boat_Num) const: double
+  + get_moveaway_speed() const: double
+  + calc_moveaway_speed(first_bs: double, second_bs: double): double
+}
+
+class Boat_Calc {
+  # time_hours: double = 0.0
+  __
+  # set_time(val: double): void
+  __
+  + Boat_Calc() = default
+  + Boat_Calc(first_bs: double, second_bs: double)
+  + Boat_Calc(first_bs: double, second_bs: double, time_hr: double)
+  + ~Boat_Calc() override = default
+  + set_time_hours(time: double): void
+  + get_time_hours() const: double
+  + get_moveaway_distance() const: double
+  + calc_moveaway_distance(time_hr: double): double
+}
+
+enum "Boat_Calc_Base::Boat_Num" as BoatNum <<enumeration>> {
+  FIRST = 1
+  SECOND
+}
+
+' ------------------- Класс представления (главное окно) ---------------
+class "Calc_Widget_detail::Boat_Edit_Validator" as BoatEditValidator <<наследник QDoubleValidator>> {
+  + using QDoubleValidator::QDoubleValidator
+  + validate(input: QString&, pos: int&) const: State
+}
+
+class Boat_Calc_Widget <<Q_OBJECT (MOC)>> {
+  - ui: Ui::Boat_Calc_ui*
+  - boat_calc: Boat_Calc
+  __
+  - set_boat_speed(num: Boat_Calc::Boat_Num): void
+  - set_time(): void
+  - update_labels(): void
+  __
+  + Boat_Calc_Widget(parent: QWidget* = nullptr)
+  + ~Boat_Calc_Widget()
+}
+
+' ------------------------------- Связи --------------------------------
+Boat_Calc --|> Boat_Calc_Base: наследование
+Boat_Calc_Widget --|> QWidget: наследование
+Boat_Calc_Widget *-r- "1" Boat_Calc: композиция (поле по значению)
+Boat_Calc_Widget *-- "1" UiBoatCalcUi: композиция (владение,\ndelete в деструкторе)
+UiBoatCalcUi o-- "3" QLineEdit: поля ввода
+UiBoatCalcUi o-- "                   5" QLabel: подписи
+BoatEditValidator --|> QDoubleValidator: наследование
+Boat_Calc_Widget ..> BoatEditValidator: создаёт валидаторы ввода\n(скорости ±9999.9;\nвремени 0.0-9999.9)
+Boat_Calc_Base +-- BoatNum: вложенный тип
+
+@enduml

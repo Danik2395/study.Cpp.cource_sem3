@@ -1,0 +1,24 @@
+@startuml
+' =============================================================================
+'  Приложение Б. Блок-схема алгоритма работы метода родительского класса
+'  Boat_Calc_Base::get_moveaway_speed()  (boat_calc_base.h, стр. 77-90 code.txt)
+'  Рендер: plantuml -charset UTF-8 flowchart_get_moveaway_speed.puml
+'          -> flowchart_get_moveaway_speed.png
+' =============================================================================
+
+skinparam shadowing false
+skinparam defaultFontName "Times New Roman"
+
+:Начало;
+
+if (знаки скоростей v1 и v2 совпадают?) then (направления равны)
+  :V_max = max(v1, v2)\nV_min = min(v1, v2)\nV = V_max - V_min;
+else (направления не равны)
+  :V = |v1| + |v2|;
+endif
+
+:Возврат V;
+
+:Конец;
+
+@enduml
