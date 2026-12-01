@@ -7,10 +7,10 @@ int main(int argc, char* argv[])
 {
     QApplication app(argc, argv);
 
-    QFile file(":/styles/ui/boat_calc.qss");
+    QFile file(":/styles/boat_calc.qss");
     if (file.open(QFile::ReadOnly))
     {
-        QFontDatabase::addApplicationFont(":/fonts/ui/Nunito-VariableFont_wght.ttf");
+        QFontDatabase::addApplicationFont(":/fonts/Nunito-VariableFont_wght.ttf");
         QString styleSheet = QLatin1String(file.readAll());
         qApp->setStyleSheet(styleSheet);
     }
